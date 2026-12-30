@@ -6,7 +6,8 @@ import { LoginDto } from './dto/login.dto.js';
 
 import { Get, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
-
+import { RolesGuard } from '../roles/roles.guard.js';
+import { Roles } from '../roles/roles.decorator.js';
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
@@ -24,6 +25,13 @@ export class AuthController {
   @Get('profile')
   @UseGuards(JwtAuthGuard)
   getProfile(@Req() req: any) {
+    return req.user;
+  }
+
+  @Get('admin-profile')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  getAdminProfile(@Req() req: any) {
     return req.user;
   }
 }
